@@ -23,5 +23,5 @@
 hs_err_pid*
 replay_pid*
 
-# IntelliJ Stuff
+# IntelliJ Stuff (jetbrains stop forcing your configs to my repos)
 .idea/
