@@ -3,6 +3,9 @@ package org.nwo;
 import lombok.*;
 import org.nwo.util.Util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * A student class with an auto-generated id, a name, a gender, an address, a department
  * and the list of the registered courses
@@ -18,7 +21,7 @@ public class Student {
     @Setter private Gender gender;
     @Setter private Address address;
     @Setter private Department department;
-//    Course Array list private field
+    @Setter private List<Course> registeredCourses;
 
     /**
      * Creates a student with an empty list of courses
@@ -33,10 +36,45 @@ public class Student {
         this.gender = gender;
         this.address = address;
         this.department = department;
-        // init course aList here
+        this.registeredCourses = new ArrayList<>();
     }
 
-    // Course related classes here
+    /**
+     * Registers a course, adds the student to the course and adds a null score in every assignment
+     * @param course the course to register
+     * @return false if the course is already registered, true otherwise
+     */
+    public boolean registerCourse(Course course) {
+        if (registeredCourses.contains(course)) {
+            return false;
+        }
+
+        return course.registerStudent(this);
+    }
+
+    /**
+     * Drop a course, removes the student from the course and remove its score from every assignment
+     * @param course the course to drop
+     * @return false if the course is not registered, true otherwise
+     */
+    public boolean dropCourse(Course course) {
+        if (!registeredCourses.contains(course)) {
+            return false;
+        }
+
+        int index = course.getRegisteredStudents().indexOf(this);
+
+        registeredCourses.remove(course);
+        course.getRegisteredStudents().remove(index);
+
+        for (Assignment assignment : course.getAssignments()) {
+            assignment.getScores().remove(index);
+        }
+
+        course.getFinalScores().remove(index);
+
+        return true;
+    }
 
     /**
      * Sets the student name in title case
@@ -60,7 +98,7 @@ public class Student {
      * Reads the name of the department, null when the student has no department
      * @return the department name
      */
-    public String departmentName() {
+    private String departmentName() {
         if (department == null) {
             return null;
         }
@@ -72,6 +110,19 @@ public class Student {
     public String toString() {
         String courses = "";
 
-        return "placeholder"; // dependent on course class
+        for (int i = 0; i < registeredCourses.size(); i++) {
+            Course course = registeredCourses.get(i);
+
+            if (!courses.isEmpty()) {
+                courses += ", ";
+            }
+
+            courses += course.getCourseId() + " - " + course.getCourseName() + " - "
+                    + course.getDepartment().getDepartmentName();
+        }
+
+        return String.format(
+                "Student(studentId=%s, studentName=%s, gender=%s, address=%s, department=%s, registeredCourses=[%s])",
+                studentId, studentName, gender, address, departmentName(), courses);
     }
 }
