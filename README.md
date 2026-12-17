@@ -13,3 +13,5 @@
 - Java 25
 - Lombok 1.18.48
 - JUnit 6.1.3 - 52/52 Tests pass
+---
+![Class Diagram of the project](class-diagram.png)
