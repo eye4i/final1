@@ -1,10 +1,10 @@
 package org.nwo;
 
-import lombok.*;
-import org.nwo.util.Util;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import lombok.*;
+import org.nwo.util.Util;
 
 /**
  * A student class with an auto-generated id, a name, a gender, an address, a department
@@ -64,6 +64,10 @@ public class Student {
 
         int index = course.getRegisteredStudents().indexOf(this);
 
+        if (index < 0) {
+            return false;
+        }
+
         registeredCourses.remove(course);
         course.getRegisteredStudents().remove(index);
 
@@ -118,7 +122,7 @@ public class Student {
             }
 
             courses += course.getCourseId() + " - " + course.getCourseName() + " - "
-                    + course.getDepartment().getDepartmentName();
+                    + (course.getDepartment() == null ? null : course.getDepartment().getDepartmentName());
         }
 
         return String.format(

@@ -1,10 +1,10 @@
 package org.nwo;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import lombok.*;
-
 
 /**
  * An assignment class with an auto-generated id, a name, a weight and the scores of the students
@@ -19,6 +19,18 @@ public class Assignment {
     private String assignmentName;
     private double weight;
     private List<Integer> scores;
+
+    /**
+     * Creates an assignment with an empty list of scores
+     * @param assignmentName the assignment name
+     * @param weight the weight of the assignment, in percent
+     */
+    public Assignment(String assignmentName, double weight) {
+        this.assignmentId = String.format("A%02d", nextId++);
+        this.assignmentName = assignmentName;
+        this.weight = weight;
+        this.scores = new ArrayList<>();
+    }
 
     /**
      * Calculates the average score of the assignment, ignoring the students without a score
@@ -48,23 +60,26 @@ public class Assignment {
      * @return an array where idx 0 is the lowest score and idx 1 is the exclusive upper bound
      */
     private static int[] scoreRange(int bucket) {
-        if (bucket <= 0) {
-            return new int[]{0, 60};
+        switch (bucket) {
+            case 0:
+                return new int[]{0, 60};
+            case 1:
+            case 2:
+                return new int[]{60, 70};
+            case 3:
+            case 4:
+                return new int[]{70, 80};
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+                return new int[]{80, 90};
+            case 9:
+            case 10:
+                return new int[]{90, 101};
+            default:
+                return new int[]{0, 60};
         }
-
-        if (bucket <= 2) {
-            return new int[]{60, 70};
-        }
-
-        if (bucket <= 4) {
-            return new int[]{70, 80};
-        }
-
-        if (bucket <= 8) {
-            return new int[]{80, 90};
-        }
-
-        return new int[]{90, 101};
     }
 
     /**
@@ -77,5 +92,16 @@ public class Assignment {
             int[] range = scoreRange(random.nextInt(11));
             scores.set(i, range[0] + random.nextInt(range[1] - range[0]));
         }
+    }
+
+    /**
+     * Converts an assignment to a string with the id, the name and the weight
+     * @return the string of the assignment
+     */
+    @Override
+    public String toString() {
+        return String.format(
+                "Assignment(assignmentId=%s, assignmentName=%s, weight=%.1f)",
+                assignmentId, assignmentName, weight);
     }
 }

@@ -45,7 +45,7 @@ public class Course {
      * @param department the department of the course
      * @return the id of the department
      */
-    public static String departmentId(Department department) {
+    private static String departmentId(Department department) {
         if (department == null || department.getDepartmentId() == null) {
             return "D00";
         }
@@ -80,13 +80,49 @@ public class Course {
      * @param student the student to register
      * @return false if the student is already registered, true otherwise
      */
-    public boolean registerStudent(Student student) {}
+    public boolean registerStudent(Student student) {
+        if (registeredStudents.contains(student)) {
+            return false;
+        }
+
+        registeredStudents.add(student);
+
+        for (Assignment assignment : assignments) {
+            assignment.getScores().add(null);
+        }
+
+        finalScores.add(null);
+
+        if (!student.getRegisteredCourses().contains(this)) {
+            student.getRegisteredCourses().add(this);
+        }
+
+        return true;
+    }
 
     /**
      * Calculates the weighted average of every registered student, a missing score counts as 0
      * @return the average of every student, in the order of the registered students
      */
-    public int[] calcStudentsAverage() {}
+    public int[] calcStudentsAverage() {
+        int[] averages = new int[registeredStudents.size()];
+
+        for (int i = 0; i < averages.length; i++) {
+            double total = 0;
+
+            for (Assignment assignment : assignments) {
+                Integer score = assignment.getScores().get(i);
+
+                if (score != null) {
+                    total = total + score * assignment.getWeight() / 100.0;
+                }
+            }
+
+            averages[i] = (int) Math.round(total);
+        }
+
+        return averages;
+    }
 
     /**
      * Adds an assignment and a null score for every registered student
@@ -94,24 +130,119 @@ public class Course {
      * @param weight the weight of the assignment, in percent
      * @return always true
      */
-    public boolean addAssignment(String assignmentName, double weight) {}
+    public boolean addAssignment(String assignmentName, double weight) {
+        Assignment assignment = new Assignment(assignmentName, weight);
+
+        for (int i = 0; i < registeredStudents.size(); i++) {
+            assignment.getScores().add(null);
+        }
+
+        assignments.add(assignment);
+
+        return true;
+    }
 
     /**
      * Generates a random score for every assignment and recalculates the final scores
      */
-    public void generateScores() {}
+    public void generateScores() {
+        for (Assignment assignment : assignments) {
+            assignment.generateRandomScore();
+        }
+
+        int[] averages = calcStudentsAverage();
+
+        for (int i = 0; i < finalScores.size() && i < averages.length; i++) {
+            finalScores.set(i, averages[i]);
+        }
+    }
 
     /**
      * Displays the scores of the course in a table, with the assignment averages and the final score of every student
      */
-    public void displayScores() {}
+    public void displayScores() {
+        String table = String.format("Course: %s(%s)\n", courseName, courseId);
+
+        table += String.format("%22s", "");
+
+        for (Assignment assignment : assignments) {
+            table += String.format("%15s", assignment.getAssignmentName());
+        }
+
+        table += String.format("%15s\n", "Final Score");
+
+        for (int i = 0; i < registeredStudents.size(); i++) {
+            Student student = registeredStudents.get(i);
+
+            table += String.format("%22s", student.getStudentName());
+
+            for (Assignment assignment : assignments) {
+                Integer score = assignment.getScores().get(i);
+
+                table += String.format("%15s", score == null ? "-" : score.toString());
+            }
+
+            Integer finalScore = i < finalScores.size() ? finalScores.get(i) : null;
+
+            table += String.format("%15s\n", finalScore == null ? "-" : finalScore.toString());
+        }
+
+        table += String.format("%22s", "Average");
+
+        for (Assignment assignment : assignments) {
+            table += String.format("%15.0f", assignment.calcAssignmentAvg());
+        }
+
+        System.out.print(table);
+    }
 
     /**
      * Converts a course to a simple string with the id, the name, the credits and the department name
      * @return the simple string of the course
      */
-    public String toSimplifiedString() {}
+    public String toSimplifiedString() {
+        String name = null;
+
+        if (department != null) {
+            name = department.getDepartmentName();
+        }
+
+        return String.format(
+                "Course(courseId=%s, courseName=%s, credits=%.1f, departmentName=%s)",
+                courseId, courseName, credits, name);
+    }
 
     @Override
-    public String toString() {}
+    public String toString() {
+        String assignmentList = "";
+
+        for (int i = 0; i < assignments.size(); i++) {
+            Assignment assignment = assignments.get(i);
+
+            if (!assignmentList.isEmpty()) {
+                assignmentList += ", ";
+            }
+
+            assignmentList += assignment;
+        }
+
+        String studentList = "";
+
+        for (int i = 0; i < registeredStudents.size(); i++) {
+            Student student = registeredStudents.get(i);
+
+            if (!studentList.isEmpty()) {
+                studentList += ", ";
+            }
+
+            studentList += student.toSimplifiedString();
+        }
+
+        return String.format(
+                "Course(courseId=%s, courseName=%s, credits=%.1f, departmentName=%s, "
+                        + "assignments=[%s], registeredStudents=[%s])\nAssignment weights valid: %s",
+                courseId, courseName, credits,
+                department == null ? null : department.getDepartmentName(), assignmentList, studentList,
+                isAssignmentWeightValid());
+    }
 }

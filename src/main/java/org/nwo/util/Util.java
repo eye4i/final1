@@ -1,9 +1,5 @@
 package org.nwo.util;
 
-// Ahmed El Mekkaoui - 2660405
-
-import java.util.Locale;
-
 /**
  * A util class with the string helpers shared by other classes
  * @author Ahmed El Mekkaoui
